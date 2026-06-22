@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produtividade de Híbridos · Safra 2026</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #15140F; }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #3B3725; border-radius: 3px; }
+    select:focus, button:focus-visible { outline: 2px solid #D7A92E; outline-offset: 1px; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .grid { display: grid; }
+    .min-h-screen { min-height: 100vh; }
+    .min-w-\[150px\] { min-width: 150px; }
+    .min-w-\[240px\] { min-width: 240px; }
+    .w-full { width: 100%; }
+    .max-w-6xl { max-width: 72rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mb-1 { margin-bottom: 4px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .p-4 { padding: 16px; }
+    .p-8 { padding: 32px; }
+    .pb-2 { padding-bottom: 8px; }
+    .pb-6 { padding-bottom: 24px; }
+    .pt-7 { padding-top: 28px; }
+    .pb-0 { padding-bottom: 0; }
+    .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; }
+    .px-5 { padding-left: 20px; padding-right: 20px; }
+    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+    .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
+    .py-6 { padding-top: 24px; padding-bottom: 24px; }
+    .pr-7 { padding-right: 28px; }
+    .pl-3 { padding-left: 12px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .font-medium { font-weight: 500; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .appearance-none { appearance: none; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .right-2 { right: 8px; }
+    .top-1\/2 { top: 50%; }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .pointer-events-none { pointer-events: none; }
+    .inline-block { display: inline-block; }
+    .-mb-\[1px\] { margin-bottom: -1px; }
+    @media (min-width: 640px) {
+      .sm\:px-8 { padding-left: 32px; padding-right: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+    const {
+      ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
+      CartesianGrid, Tooltip, Cell, PieChart, Pie
+    } = Recharts;
+
+    // ── Lucide icons inline (SVG) ─────────────────────────────────────
+    const Icon = ({ d, size = 15, color = "currentColor", style = {} }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+        stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+        {(Array.isArray(d) ? d : [d]).map((path, i) => <path key={i} d={path} />)}
+      </svg>
+    );
+    const Sprout     = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M7 20h10","M10 20c5.5-2.5.8-6.4 3-10","M9.5 9.4C11.4 7.9 13.6 7 15.5 7c0 3.6-2.2 6.5-5 8.5"]} />;
+    const MapPin     = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z","M12 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"]} />;
+    const TrendingUp = ({size,color,style}) => <Icon size={size} color={color} style={style} d="M22 7 13.5 15.5 8.5 10.5 2 17M16 7h6v6" />;
+    const Layers     = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M12 2 2 7l10 5 10-5-10-5Z","M2 17l10 5 10-5","M2 12l10 5 10-5"]} />;
+    const ChevronDown= ({size,color,style}) => <Icon size={size} color={color} style={style} d="m6 9 6 6 6-6" />;
+    const Upload     = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4","M17 8l-5-5-5 5","M12 3v12"]} />;
+    const RotateCcw  = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8","M3 3v5h5"]} />;
+    const AlertCircle= ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10Z","M12 8v4","M12 16h.01"]} />;
+    const LayoutDashboard = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M3 3h7v9H3z","M14 3h7v5h-7z","M14 12h7v9h-7z","M3 16h7v5H3z"]} />;
+    const Award      = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M8.21 13.89 7 23l5-3 5 3-1.21-9.12","M12 15A7 7 0 1 0 12 1a7 7 0 0 0 0 14Z"]} />;
+    const Users      = ({size,color,style}) => <Icon size={size} color={color} style={style} d={["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2","M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z","M22 21v-2a4 4 0 0 0-3-3.87","M16 3.13a4 4 0 0 1 0 7.75"]} />;
+
+    // ── Data & helpers ────────────────────────────────────────────────
+    const DEFAULT_DATA = [
+      { hibrido: "NUGRAIN 250", produtividade: 125, municipio: "NOVA UBIRATÃ", tipo: "ENSAIO", cliente: "RURAL AGRO" },
+      { hibrido: "NUMIL 1092",  produtividade: 48,  municipio: "NOVA UBIRATÃ", tipo: "ENSAIO", cliente: "RURAL AGRO" },
+      { hibrido: "NUGRAIN 250", produtividade: 32,  municipio: "BRASNORTE",    tipo: "COMERCIAL", cliente: "AGROCAVALCA" },
+      { hibrido: "NUGRAIN 250", produtividade: 21,  municipio: "BRASNORTE",    tipo: "COMERCIAL", cliente: "AGROCAVALCA" },
+      { hibrido: "NUGRAIN 400", produtividade: 61.15, municipio: "CAMPO VERDE", tipo: "COMERCIAL", cliente: "BOM FUTURO" },
+      { hibrido: "ALVO",        produtividade: 65.79, municipio: "CAMPO VERDE", tipo: "COMERCIAL", cliente: "BOM FUTURO" },
+    ];
+
+    const STORAGE_KEY = "hibridos-records-v1";
+
+    const C = {
+      bg:      "#15140F", surface:  "#1E1C15", surface2: "#27241A",
+      border:  "#3B3725", text:     "#F2EEDF", muted:    "#A39C82",
+      gold:    "#D7A92E", green:    "#7FA15A", rust:     "#B4632A",
+    };
+    const TIPO_COLOR = { ENSAIO: C.green, COMERCIAL: C.gold };
+
+    const fmt  = n => Number.isInteger(n) ? String(n) : n.toFixed(2);
+    const uniq = arr => Array.from(new Set(arr.filter(v => v !== "" && v != null))).sort();
+    const norm = s  => String(s == null ? "" : s).trim().toUpperCase();
+
+    function parseWorkbook(buf) {
+      const wb = XLSX.read(buf, { type: "array" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows  = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      let hi = -1; const cm = {};
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i].map(norm);
+        if (row.includes("HIBRIDO") || row.includes("HÍBRIDO")) {
+          hi = i;
+          row.forEach((c, idx) => {
+            if (c === "HIBRIDO" || c === "HÍBRIDO") cm.hibrido = idx;
+            else if (c.includes("PRODUTIVIDADE")) cm.produtividade = idx;
+            else if (c.includes("MUNIC")) cm.municipio = idx;
+            else if (c.includes("TIPO")) cm.tipo = idx;
+            else if (c === "CLIENTE") cm.cliente = idx;
+          }); break;
+        }
+      }
+      if (hi === -1 || cm.hibrido === undefined || cm.produtividade === undefined)
+        throw new Error("Não encontrei as colunas HIBRIDO e PRODUTIVIDADE na planilha.");
+      const records = [];
+      for (let i = hi + 1; i < rows.length; i++) {
+        const row = rows[i];
+        const hib = row[cm.hibrido]; const prod = row[cm.produtividade];
+        if (!hib || prod === "" || prod === undefined || isNaN(Number(prod))) continue;
+        records.push({
+          hibrido:      String(hib).trim(),
+          produtividade: Number(prod),
+          municipio: cm.municipio !== undefined ? String(row[cm.municipio] || "").trim() : "",
+          tipo:      cm.tipo      !== undefined ? String(row[cm.tipo]      || "").trim() : "",
+          cliente:   cm.cliente   !== undefined ? String(row[cm.cliente]   || "").trim() : "",
+        });
+      }
+      if (!records.length) throw new Error("Nenhum registro válido encontrado.");
+      return records;
+    }
+
+    // ── Sub-components ────────────────────────────────────────────────
+    function Select({ label, value, onChange, options }) {
+      return (
+        <label style={{ display:"flex", flexDirection:"column", gap:4, fontSize:12, color:C.muted }}>
+          <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:10, textTransform:"uppercase", letterSpacing:"0.12em" }}>{label}</span>
+          <div style={{ position:"relative" }}>
+            <select value={value} onChange={e => onChange(e.target.value)}
+              style={{ appearance:"none", width:"100%", paddingRight:28, paddingLeft:12, paddingTop:8, paddingBottom:8,
+                background:C.surface2, color:C.text, border:`1px solid ${C.border}`, borderRadius:3,
+                fontFamily:"'Inter',sans-serif", fontSize:14, outline:"none" }}>
+              {options.map(o => <option key={o} value={o} style={{ background:C.surface2 }}>{o}</option>)}
+            </select>
+            <ChevronDown size={14} color={C.muted} style={{ position:"absolute", right:8, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }} />
+          </div>
+        </label>
+      );
+    }
+
+    function Kpi({ icon: IconComp, label, value, sub }) {
+      return (
+        <div style={{ flex:1, minWidth:150, padding:16, display:"flex", flexDirection:"column", gap:8,
+          background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:10, textTransform:"uppercase", letterSpacing:"0.12em", color:C.muted }}>{label}</span>
+            <IconComp size={15} color={C.gold} />
+          </div>
+          <div style={{ fontFamily:"'Fraunces',serif", fontSize:28, color:C.text, lineHeight:1 }}>{value}</div>
+          {sub && <span style={{ fontSize:12, color:C.muted, fontFamily:"'Inter',sans-serif" }}>{sub}</span>}
+        </div>
+      );
+    }
+
+    function CustomTooltip({ active, payload, label }) {
+      if (!active || !payload || !payload.length) return null;
+      return (
+        <div style={{ background:C.surface2, border:`1px solid ${C.border}`, borderRadius:3, padding:"8px 12px",
+          fontFamily:"'Inter',sans-serif", fontSize:12, color:C.text }}>
+          <div style={{ fontWeight:600, marginBottom:4 }}>{label}</div>
+          {payload.map((p, i) => <div key={i} style={{ color:p.color||C.muted }}>{p.name}: {fmt(p.value)}</div>)}
+        </div>
+      );
+    }
+
+    function TabButton({ active, onClick, icon: IconComp, label }) {
+      return (
+        <button onClick={onClick}
+          style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 16px", fontSize:14, fontWeight:500,
+            background:"transparent", color: active ? C.gold : C.muted,
+            border:"none", borderBottom: active ? `2px solid ${C.gold}` : "2px solid transparent",
+            cursor:"pointer", fontFamily:"'Inter',sans-serif", marginBottom:-1 }}>
+          <IconComp size={15} color={active ? C.gold : C.muted} />
+          {label}
+        </button>
+      );
+    }
+
+    // ── Main Dashboard ────────────────────────────────────────────────
+    function Dashboard() {
+      const [records,      setRecords]      = useState(DEFAULT_DATA);
+      const [usingDefault, setUsingDefault] = useState(true);
+      const [lastUpdated,  setLastUpdated]  = useState(null);
+      const [importError,  setImportError]  = useState("");
+      const [importing,    setImporting]    = useState(false);
+      const fileInputRef = useRef(null);
+
+      const [activeTab,       setActiveTab]       = useState("geral");
+      const [tipo,            setTipo]            = useState("Todos");
+      const [municipio,       setMunicipio]       = useState("Todos");
+      const [cliente,         setCliente]         = useState("Todos");
+      const [selectedHibrido, setSelectedHibrido] = useState(null);
+
+      // Persist via localStorage (GitHub Pages não tem window.storage do Claude)
+      useEffect(() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.records && parsed.records.length) {
+              setRecords(parsed.records);
+              setUsingDefault(false);
+              setLastUpdated(parsed.updatedAt || null);
+            }
+          }
+        } catch(e) {}
+      }, []);
+
+      function persist(newRecords) {
+        const updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ records: newRecords, updatedAt })); } catch(e) {}
+        setRecords(newRecords);
+        setUsingDefault(false);
+        setLastUpdated(updatedAt);
+      }
+
+      function handleFileChange(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        setImportError(""); setImporting(true);
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const newRecords = parseWorkbook(evt.target.result);
+            persist(newRecords);
+            setTipo("Todos"); setMunicipio("Todos"); setCliente("Todos"); setSelectedHibrido(null);
+          } catch(err) {
+            setImportError(err.message || "Não consegui ler essa planilha.");
+          } finally { setImporting(false); }
+        };
+        reader.onerror = () => { setImportError("Não consegui abrir o arquivo."); setImporting(false); };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function resetToExample() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+        setRecords(DEFAULT_DATA); setUsingDefault(true); setLastUpdated(null);
+        setImportError(""); setTipo("Todos"); setMunicipio("Todos"); setCliente("Todos"); setSelectedHibrido(null);
+      }
+
+      const tipos      = ["Todos", ...uniq(records.map(r => r.tipo))];
+      const municipios = ["Todos", ...uniq(records.map(r => r.municipio))];
+      const clientes   = ["Todos", ...uniq(records.map(r => r.cliente))];
+      const allHibridos = useMemo(() => uniq(records.map(r => r.hibrido)), [records]);
+
+      const data = useMemo(() => records.filter(r =>
+        (tipo      === "Todos" || r.tipo      === tipo) &&
+        (municipio === "Todos" || r.municipio === municipio) &&
+        (cliente   === "Todos" || r.cliente   === cliente)
+      ), [records, tipo, municipio, cliente]);
+
+      const byHybrid = useMemo(() => {
+        const map = {};
+        data.forEach(r => {
+          if (!map[r.hibrido]) map[r.hibrido] = { hibrido: r.hibrido, vals: [] };
+          map[r.hibrido].vals.push(r.produtividade);
+        });
+        return Object.values(map).map(h => ({
+          hibrido: h.hibrido, qtd: h.vals.length,
+          media: h.vals.reduce((a,b)=>a+b,0)/h.vals.length,
+          min: Math.min(...h.vals), max: Math.max(...h.vals),
+        })).sort((a,b) => b.media - a.media);
+      }, [data]);
+
+      const byTipo = useMemo(() => {
+        const map = {};
+        data.forEach(r => {
+          const k = r.tipo || "SEM TIPO";
+          if (!map[k]) map[k] = { tipo: k, vals: [] };
+          map[k].vals.push(r.produtividade);
+        });
+        return Object.values(map).map(t => ({ tipo: t.tipo, qtd: t.vals.length, media: t.vals.reduce((a,b)=>a+b,0)/t.vals.length }));
+      }, [data]);
+
+      const kpis = useMemo(() => {
+        if (!data.length) return { total:0, media:0, hibridos:0, top:null };
+        const vals = data.map(r => r.produtividade);
+        const top  = data.reduce((a,b) => b.produtividade > a.produtividade ? b : a);
+        return { total: data.length, media: vals.reduce((a,b)=>a+b,0)/vals.length, hibridos: uniq(data.map(r=>r.hibrido)).length, top };
+      }, [data]);
+
+      const sortedTable = useMemo(() => [...data].sort((a,b) => b.produtividade - a.produtividade), [data]);
+
+      useEffect(() => {
+        if (!allHibridos.length) { setSelectedHibrido(null); return; }
+        if (!selectedHibrido || !allHibridos.includes(selectedHibrido)) setSelectedHibrido(allHibridos[0]);
+      }, [allHibridos, selectedHibrido]);
+
+      const hybridRecords = useMemo(() => data.filter(r => r.hibrido === selectedHibrido), [data, selectedHibrido]);
+
+      const hybridStats = useMemo(() => {
+        if (!hybridRecords.length) return null;
+        const vals = hybridRecords.map(r => r.produtividade);
+        return { qtd: hybridRecords.length, media: vals.reduce((a,b)=>a+b,0)/vals.length,
+          min: Math.min(...vals), max: Math.max(...vals),
+          municipios: uniq(hybridRecords.map(r=>r.municipio)).length,
+          clientes:   uniq(hybridRecords.map(r=>r.cliente)).length };
+      }, [hybridRecords]);
+
+      const hybridRank = useMemo(() => {
+        const idx = byHybrid.findIndex(h => h.hibrido === selectedHibrido);
+        return { pos: idx+1, total: byHybrid.length };
+      }, [byHybrid, selectedHibrido]);
+
+      const hybridByMunicipio = useMemo(() => {
+        const map = {};
+        hybridRecords.forEach(r => {
+          const k = r.municipio || "SEM MUNICÍPIO";
+          if (!map[k]) map[k] = { municipio: k, vals: [] };
+          map[k].vals.push(r.produtividade);
+        });
+        return Object.values(map).map(m => ({ municipio: m.municipio, qtd: m.vals.length, media: m.vals.reduce((a,b)=>a+b,0)/m.vals.length })).sort((a,b)=>b.media-a.media);
+      }, [hybridRecords]);
+
+      const hybridByCliente = useMemo(() => {
+        const map = {};
+        hybridRecords.forEach(r => {
+          const k = r.cliente || "SEM CLIENTE";
+          if (!map[k]) map[k] = { cliente: k, vals: [] };
+          map[k].vals.push(r.produtividade);
+        });
+        return Object.values(map).map(c => ({ cliente: c.cliente, qtd: c.vals.length, media: c.vals.reduce((a,b)=>a+b,0)/c.vals.length })).sort((a,b)=>b.media-a.media);
+      }, [hybridRecords]);
+
+      const hybridSortedRecords = useMemo(() => [...hybridRecords].sort((a,b)=>b.produtividade-a.produtividade), [hybridRecords]);
+
+      const TH_STYLE = { color:C.muted, fontFamily:"'JetBrains Mono',monospace", fontSize:10, letterSpacing:"0.08em",
+        textTransform:"uppercase", padding:"8px 16px", textAlign:"left" };
+      const TD_STYLE = { padding:"8px 16px", borderBottom:`1px solid ${C.border}` };
+
+      return (
+        <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter',sans-serif" }}>
+
+          {/* Header */}
+          <div style={{ padding:"28px 20px 0", background:`repeating-linear-gradient(115deg,${C.surface} 0px,${C.surface} 18px,${C.bg} 18px,${C.bg} 36px)`, borderBottom:`1px solid ${C.border}` }}>
+            <div style={{ display:"flex", flexWrap:"wrap", alignItems:"flex-start", justifyContent:"space-between", gap:16, paddingBottom:24 }}>
+              <div>
+                <div style={{ display:"flex", alignItems:"center", gap:8, color:C.gold, marginBottom:4 }}>
+                  <Sprout size={18} color={C.gold} />
+                  <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:11, letterSpacing:"0.12em" }}>SAFRA 2026 · ACOMPANHAMENTO DE CAMPO</span>
+                </div>
+                <h1 style={{ fontFamily:"'Fraunces',serif", fontSize:30, color:C.text, fontWeight:600 }}>Produtividade de Híbridos</h1>
+                <p style={{ color:C.muted, fontSize:13, marginTop:2 }}>
+                  {records.length} registros · {allHibridos.length} híbridos · {uniq(records.map(r=>r.municipio)).length} municípios
+                  {usingDefault ? " · dados de exemplo" : ""}
+                </p>
+              </div>
+
+              <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
+                <div style={{ display:"flex", gap:8 }}>
+                  <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleFileChange} style={{ display:"none" }} />
+                  <button onClick={() => fileInputRef.current && fileInputRef.current.click()} disabled={importing}
+                    style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px", fontSize:12, fontWeight:500,
+                      background:C.gold, color:C.bg, borderRadius:3, border:"none", cursor: importing?"default":"pointer", opacity: importing?0.7:1 }}>
+                    <Upload size={13} color={C.bg} />
+                    {importing ? "Importando..." : "Importar planilha"}
+                  </button>
+                  {!usingDefault && (
+                    <button onClick={resetToExample}
+                      style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 12px", fontSize:12, fontWeight:500,
+                        background:"transparent", color:C.muted, borderRadius:3, border:`1px solid ${C.border}`, cursor:"pointer" }}>
+                      <RotateCcw size={13} color={C.muted} />
+                      Exemplo
+                    </button>
+                  )}
+                </div>
+                {lastUpdated && <span style={{ fontSize:11, color:C.muted, fontFamily:"'JetBrains Mono',monospace" }}>atualizado {new Date(lastUpdated).toLocaleString("pt-BR")}</span>}
+              </div>
+            </div>
+
+            {importError && (
+              <div style={{ marginBottom:16, display:"flex", alignItems:"flex-start", gap:8, padding:"8px 12px", fontSize:12,
+                background:C.surface2, border:`1px solid ${C.rust}`, borderRadius:3, color:C.text }}>
+                <AlertCircle size={14} color={C.rust} style={{ flexShrink:0, marginTop:1 }} />
+                <span>{importError} Confira se as colunas HIBRIDO, PRODUTIVIDADE, MUNICIPIO, TIPO e CLIENTE estão na planilha.</span>
+              </div>
+            )}
+
+            <div style={{ display:"flex", gap:4 }}>
+              <TabButton active={activeTab==="geral"}    onClick={()=>setActiveTab("geral")}    icon={LayoutDashboard} label="Visão Geral" />
+              <TabButton active={activeTab==="hibridos"} onClick={()=>setActiveTab("hibridos")} icon={Sprout}          label="Híbridos" />
+            </div>
+          </div>
+
+          {/* Content */}
+          <div style={{ padding:"24px 20px", display:"flex", flexDirection:"column", gap:24, maxWidth:"72rem", margin:"0 auto" }}>
+
+            {/* Filters */}
+            <div style={{ display:"flex", flexWrap:"wrap", gap:12 }}>
+              <Select label="Tipo de Área" value={tipo}      onChange={setTipo}      options={tipos} />
+              <Select label="Município"    value={municipio} onChange={setMunicipio} options={municipios} />
+              <Select label="Cliente"      value={cliente}   onChange={setCliente}   options={clientes} />
+            </div>
+
+            {activeTab === "geral" ? (
+              data.length === 0 ? (
+                <div style={{ padding:32, textAlign:"center", background:C.surface, border:`1px solid ${C.border}`, borderRadius:4, color:C.muted }}>
+                  Nenhum registro encontrado para esses filtros.
+                </div>
+              ) : (<>
+                {/* KPIs */}
+                <div style={{ display:"flex", flexWrap:"wrap", gap:12 }}>
+                  <Kpi icon={Layers}     label="Áreas Plantadas"    value={kpis.total}           sub={`${kpis.hibridos} híbrido(s)`} />
+                  <Kpi icon={TrendingUp} label="Produtividade Média" value={fmt(kpis.media)}      sub="geral, filtros aplicados" />
+                  <Kpi icon={Sprout}     label="Maior Produtividade" value={fmt(kpis.top.produtividade)} sub={`${kpis.top.hibrido} · ${kpis.top.municipio}`} />
+                  <Kpi icon={MapPin}     label="Municípios"          value={uniq(data.map(r=>r.municipio)).length} sub="na seleção atual" />
+                </div>
+
+                {/* Charts */}
+                <div style={{ display:"grid", gap:16, gridTemplateColumns:"minmax(0,1.6fr) minmax(0,1fr)" }}>
+                  <div style={{ padding:16, background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                    <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, marginBottom:12 }}>Produtividade média por Híbrido</h2>
+                    <ResponsiveContainer width="100%" height={260}>
+                      <BarChart data={byHybrid} margin={{ left:-10, right:10 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false} />
+                        <XAxis dataKey="hibrido" tick={{ fill:C.muted, fontSize:11 }} axisLine={{ stroke:C.border }} tickLine={false} />
+                        <YAxis tick={{ fill:C.muted, fontSize:11 }} axisLine={{ stroke:C.border }} tickLine={false} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ fill:C.surface2 }} />
+                        <Bar dataKey="media" name="Produtividade média" radius={[3,3,0,0]} cursor="pointer"
+                          onClick={d => { setSelectedHibrido(d.hibrido); setActiveTab("hibridos"); }}>
+                          {byHybrid.map((e,i) => <Cell key={i} fill={i===0?C.gold:C.green} fillOpacity={i===0?1:0.75} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <div style={{ padding:16, display:"flex", flexDirection:"column", background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                    <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, marginBottom:12 }}>Por Tipo de Área</h2>
+                    <ResponsiveContainer width="100%" height={200}>
+                      <PieChart>
+                        <Pie data={byTipo} dataKey="qtd" nameKey="tipo" innerRadius={45} outerRadius={75} paddingAngle={3}>
+                          {byTipo.map((e,i) => <Cell key={i} fill={TIPO_COLOR[e.tipo]||C.rust} />)}
+                        </Pie>
+                        <Tooltip content={<CustomTooltip />} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:8 }}>
+                      {byTipo.map(t => (
+                        <div key={t.tipo} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", fontSize:12 }}>
+                          <span style={{ display:"flex", alignItems:"center", gap:8, color:C.text }}>
+                            <span style={{ width:8, height:8, borderRadius:2, background:TIPO_COLOR[t.tipo]||C.rust, display:"inline-block" }} />
+                            {t.tipo}
+                          </span>
+                          <span style={{ color:C.muted }}>{t.qtd} área(s) · média {fmt(t.media)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Summary table */}
+                <div style={{ overflowX:"auto", background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                  <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, padding:"16px 16px 0" }}>Resumo por Híbrido</h2>
+                  <p style={{ color:C.muted, fontSize:11, padding:"4px 16px 0" }}>Clique em uma linha para ver os detalhes</p>
+                  <table style={{ width:"100%", marginTop:12, borderCollapse:"collapse" }}>
+                    <thead>
+                      <tr style={{ borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
+                        {["Híbrido","Qtd. Áreas","Média","Mínimo","Máximo"].map(h => <th key={h} style={TH_STYLE}>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {byHybrid.map((h,i) => (
+                        <tr key={h.hibrido}
+                          onClick={() => { setSelectedHibrido(h.hibrido); setActiveTab("hibridos"); }}
+                          style={{ borderBottom:`1px solid ${C.border}`, cursor:"pointer" }}
+                          onMouseEnter={e => e.currentTarget.style.background=C.surface2}
+                          onMouseLeave={e => e.currentTarget.style.background="transparent"}>
+                          <td style={{ ...TD_STYLE, color:C.text, fontWeight:600 }}>{h.hibrido}</td>
+                          <td style={{ ...TD_STYLE, color:C.text }}>{h.qtd}</td>
+                          <td style={{ ...TD_STYLE, color:i===0?C.gold:C.text }}>{fmt(h.media)}</td>
+                          <td style={{ ...TD_STYLE, color:C.muted }}>{fmt(h.min)}</td>
+                          <td style={{ ...TD_STYLE, color:C.muted }}>{fmt(h.max)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Raw records */}
+                <div style={{ overflowX:"auto", paddingBottom:8, background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                  <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, padding:"16px 16px 0" }}>Registros</h2>
+                  <table style={{ width:"100%", marginTop:12, borderCollapse:"collapse" }}>
+                    <thead>
+                      <tr style={{ borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
+                        {["Híbrido","Produtividade","Município","Tipo de Área","Cliente"].map(h => <th key={h} style={{ ...TH_STYLE, whiteSpace:"nowrap" }}>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedTable.map((r,i) => (
+                        <tr key={i} style={{ borderBottom:`1px solid ${C.border}` }}>
+                          <td style={{ ...TD_STYLE, color:C.text, whiteSpace:"nowrap" }}>{r.hibrido}</td>
+                          <td style={{ ...TD_STYLE, color:C.text, fontWeight:600 }}>{fmt(r.produtividade)}</td>
+                          <td style={{ ...TD_STYLE, color:C.muted, whiteSpace:"nowrap" }}>{r.municipio}</td>
+                          <td style={{ ...TD_STYLE, whiteSpace:"nowrap" }}>
+                            <span style={{ color:C.bg, background:TIPO_COLOR[r.tipo]||C.rust, borderRadius:3, fontSize:11, fontWeight:600, padding:"2px 8px" }}>{r.tipo}</span>
+                          </td>
+                          <td style={{ ...TD_STYLE, color:C.muted, whiteSpace:"nowrap" }}>{r.cliente}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>)
+            ) : (<>
+              {/* Hybrid tab */}
+              <div style={{ display:"flex", flexWrap:"wrap", alignItems:"flex-end", gap:12 }}>
+                <div style={{ minWidth:240 }}>
+                  <Select label="Selecionar Híbrido" value={selectedHibrido||""} onChange={setSelectedHibrido} options={allHibridos} />
+                </div>
+                {hybridStats && (
+                  <div style={{ display:"flex", alignItems:"center", gap:6, padding:"8px 12px",
+                    background:C.surface2, border:`1px solid ${C.border}`, borderRadius:3 }}>
+                    <Award size={13} color={C.gold} />
+                    <span style={{ fontSize:12, color:C.text }}>Ranking #{hybridRank.pos} de {hybridRank.total} (por produtividade média)</span>
+                  </div>
+                )}
+              </div>
+
+              {!hybridStats ? (
+                <div style={{ padding:32, textAlign:"center", background:C.surface, border:`1px solid ${C.border}`, borderRadius:4, color:C.muted }}>
+                  Nenhum registro de "{selectedHibrido}" encontrado para os filtros selecionados.
+                </div>
+              ) : (<>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:12 }}>
+                  <Kpi icon={Layers}     label="Áreas Plantadas"    value={hybridStats.qtd}        sub={selectedHibrido} />
+                  <Kpi icon={TrendingUp} label="Produtividade Média" value={fmt(hybridStats.media)} sub={`min ${fmt(hybridStats.min)} · max ${fmt(hybridStats.max)}`} />
+                  <Kpi icon={MapPin}     label="Municípios"          value={hybridStats.municipios} sub="presença geográfica" />
+                  <Kpi icon={Users}      label="Clientes"            value={hybridStats.clientes}   sub="que plantaram este híbrido" />
+                </div>
+
+                <div style={{ display:"grid", gap:16, gridTemplateColumns:"minmax(0,1.6fr) minmax(0,1fr)" }}>
+                  <div style={{ padding:16, background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                    <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, marginBottom:12 }}>{selectedHibrido} · Produtividade por Município</h2>
+                    <ResponsiveContainer width="100%" height={240}>
+                      <BarChart data={hybridByMunicipio} margin={{ left:-10, right:10 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false} />
+                        <XAxis dataKey="municipio" tick={{ fill:C.muted, fontSize:11 }} axisLine={{ stroke:C.border }} tickLine={false} />
+                        <YAxis tick={{ fill:C.muted, fontSize:11 }} axisLine={{ stroke:C.border }} tickLine={false} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ fill:C.surface2 }} />
+                        <Bar dataKey="media" name="Produtividade média" radius={[3,3,0,0]}>
+                          {hybridByMunicipio.map((e,i) => <Cell key={i} fill={i===0?C.gold:C.green} fillOpacity={i===0?1:0.7} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <div style={{ padding:16, display:"flex", flexDirection:"column", background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                    <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, marginBottom:12 }}>Por Cliente</h2>
+                    <div style={{ display:"flex", flexDirection:"column", gap:8, overflowY:"auto", maxHeight:230 }}>
+                      {hybridByCliente.map((c,i) => (
+                        <div key={c.cliente} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", fontSize:12, padding:"6px 8px",
+                          background:i===0?C.surface2:"transparent", borderRadius:3 }}>
+                          <span style={{ color:C.text, fontWeight:i===0?600:400 }}>{c.cliente}</span>
+                          <span style={{ color:C.muted, whiteSpace:"nowrap", marginLeft:8 }}>{c.qtd} área(s) · {fmt(c.media)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ overflowX:"auto", paddingBottom:8, background:C.surface, border:`1px solid ${C.border}`, borderRadius:4 }}>
+                  <h2 style={{ fontFamily:"'Fraunces',serif", color:C.text, fontSize:16, padding:"16px 16px 0" }}>Registros de {selectedHibrido}</h2>
+                  <table style={{ width:"100%", marginTop:12, borderCollapse:"collapse" }}>
+                    <thead>
+                      <tr style={{ borderTop:`1px solid ${C.border}`, borderBottom:`1px solid ${C.border}` }}>
+                        {["Produtividade","Município","Tipo de Área","Cliente"].map(h => <th key={h} style={{ ...TH_STYLE, whiteSpace:"nowrap" }}>{h}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {hybridSortedRecords.map((r,i) => (
+                        <tr key={i} style={{ borderBottom:`1px solid ${C.border}` }}>
+                          <td style={{ ...TD_STYLE, color:i===0?C.gold:C.text, fontWeight:600 }}>{fmt(r.produtividade)}</td>
+                          <td style={{ ...TD_STYLE, color:C.muted, whiteSpace:"nowrap" }}>{r.municipio}</td>
+                          <td style={{ ...TD_STYLE, whiteSpace:"nowrap" }}>
+                            <span style={{ color:C.bg, background:TIPO_COLOR[r.tipo]||C.rust, borderRadius:3, fontSize:11, fontWeight:600, padding:"2px 8px" }}>{r.tipo}</span>
+                          </td>
+                          <td style={{ ...TD_STYLE, color:C.muted, whiteSpace:"nowrap" }}>{r.cliente}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>)}
+            </>)}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Dashboard />);
+  </script>
+</body>
+</html>
