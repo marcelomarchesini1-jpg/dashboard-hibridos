@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Produtividade de Híbridos · Safra 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#15140F;font-family:'Inter',sans-serif;color:#F2EEDF;min-height:100vh}
+::-webkit-scrollbar{height:6px;width:6px}
+::-webkit-scrollbar-thumb{background:#3B3725;border-radius:3px}
+.header{background:repeating-linear-gradient(115deg,#1E1C15 0px,#1E1C15 18px,#15140F 18px,#15140F 36px);border-bottom:1px solid #3B3725;padding:28px 24px 0}
+.header-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:24px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#D7A92E;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em}
+h1{font-family:'Fraunces',serif;font-size:30px;font-weight:600}
+.subtitle{color:#A39C82;font-size:13px;margin-top:2px}
+.header-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.btn-row{display:flex;gap:8px}
+.btn-primary{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:12px;font-weight:500;background:#D7A92E;color:#15140F;border:none;border-radius:3px;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-secondary{display:flex;align-items:center;gap:8px;padding:8px 14px;font-size:12px;font-weight:500;background:transparent;color:#A39C82;border:1px solid #3B3725;border-radius:3px;cursor:pointer;font-family:'Inter',sans-serif}
+.updated{font-size:11px;color:#A39C82;font-family:'JetBrains Mono',monospace}
+.error-bar{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;font-size:12px;background:#27241A;border:1px solid #B4632A;border-radius:3px;color:#F2EEDF;margin-bottom:12px}
+.tabs{display:flex;gap:4px}
+.tab{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;font-weight:500;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;color:#A39C82;margin-bottom:-1px;font-family:'Inter',sans-serif;transition:color .15s}
+.tab.active{color:#D7A92E;border-bottom-color:#D7A92E}
+.content{padding:24px;display:flex;flex-direction:column;gap:24px;max-width:72rem;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:12px}
+.filter-group{display:flex;flex-direction:column;gap:4px;min-width:160px}
+.filter-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#A39C82}
+.filter-select{appearance:none;padding:8px 28px 8px 12px;background:#27241A;color:#F2EEDF;border:1px solid #3B3725;border-radius:3px;font-size:14px;width:100%;font-family:'Inter',sans-serif}
+.select-wrap{position:relative}
+.select-wrap svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none}
+.kpis{display:flex;flex-wrap:wrap;gap:12px}
+.kpi{flex:1;min-width:150px;padding:16px;background:#1E1C15;border:1px solid #3B3725;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+.kpi-header{display:flex;align-items:center;justify-content:space-between}
+.kpi-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#A39C82}
+.kpi-value{font-family:'Fraunces',serif;font-size:28px;line-height:1}
+.kpi-sub{font-size:12px;color:#A39C82}
+.charts-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.chart-card{padding:16px;background:#1E1C15;border:1px solid #3B3725;border-radius:4px}
+.chart-title{font-family:'Fraunces',serif;font-size:16px;margin-bottom:12px}
+.bar-rect{cursor:pointer;transition:opacity .15s}
+.bar-rect:hover{opacity:.8}
+#tooltip{position:fixed;background:#27241A;border:1px solid #3B3725;border-radius:3px;padding:8px 12px;font-size:12px;pointer-events:none;z-index:999;display:none;color:#F2EEDF}
+.pie-legend{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pie-legend-row{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.pie-dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:8px;flex-shrink:0}
+.table-card{overflow-x:auto;background:#1E1C15;border:1px solid #3B3725;border-radius:4px}
+.table-card-title{font-family:'Fraunces',serif;font-size:16px;padding:16px 16px 0}
+.table-card-sub{font-size:11px;color:#A39C82;padding:4px 16px 0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+thead tr{border-top:1px solid #3B3725;border-bottom:1px solid #3B3725}
+th{text-align:left;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#A39C82;white-space:nowrap}
+td{padding:8px 16px;border-bottom:1px solid #3B3725}
+tbody tr{cursor:default}
+tbody tr.clickable:hover{background:#27241A;cursor:pointer}
+.badge{padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600}
+.rank-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:#27241A;border:1px solid #3B3725;border-radius:3px;font-size:12px}
+.client-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:230px;margin-top:4px}
+.client-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:6px 8px;border-radius:3px}
+.empty{padding:32px;text-align:center;background:#1E1C15;border:1px solid #3B3725;border-radius:4px;color:#A39C82}
+@media(max-width:640px){.charts-grid{grid-template-columns:1fr}.header{padding:20px 16px 0}.content{padding:16px}}
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="eyebrow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4C11.4 7.9 13.6 7 15.5 7c0 3.6-2.2 6.5-5 8.5"/></svg>
+        SAFRA 2026 · ACOMPANHAMENTO DE CAMPO
+      </div>
+      <h1>Produtividade de Híbridos</h1>
+      <div class="subtitle" id="subtitle"></div>
+    </div>
+    <div class="header-actions">
+      <div class="btn-row">
+        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none"/>
+        <button class="btn-primary" id="btnImport">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          Importar planilha
+        </button>
+        <button class="btn-secondary" id="btnReset" style="display:none">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Exemplo
+        </button>
+      </div>
+      <div class="updated" id="lastUpdated" style="display:none"></div>
+    </div>
+  </div>
+  <div id="errorBar" style="display:none" class="error-bar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4632A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="errorMsg"></span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="geral">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Visão Geral
+    </button>
+    <button class="tab" data-tab="hibridos">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4C11.4 7.9 13.6 7 15.5 7c0 3.6-2.2 6.5-5 8.5"/></svg>
+      Híbridos
+    </button>
+  </div>
+</div>
+<div class="content">
+  <div class="filters" id="filters"></div>
+  <div id="tabContent"></div>
+</div>
+<script>
+var STORAGE_KEY='hibridos-v1';
+var C={gold:'#D7A92E',green:'#7FA15A',rust:'#B4632A',text:'#F2EEDF',muted:'#A39C82',surface2:'#27241A'};
+var TIPO_COLOR={ENSAIO:C.green,COMERCIAL:C.gold};
+var DEFAULT_DATA=[
+  {hibrido:'NUGRAIN 250',produtividade:125,municipio:'NOVA UBIRATÃ',tipo:'ENSAIO',cliente:'RURAL AGRO'},
+  {hibrido:'NUMIL 1092',produtividade:48,municipio:'NOVA UBIRATÃ',tipo:'ENSAIO',cliente:'RURAL AGRO'},
+  {hibrido:'NUGRAIN 250',produtividade:32,municipio:'BRASNORTE',tipo:'COMERCIAL',cliente:'AGROCAVALCA'},
+  {hibrido:'NUGRAIN 250',produtividade:21,municipio:'BRASNORTE',tipo:'COMERCIAL',cliente:'AGROCAVALCA'},
+  {hibrido:'NUGRAIN 400',produtividade:61.15,municipio:'CAMPO VERDE',tipo:'COMERCIAL',cliente:'BOM FUTURO'},
+  {hibrido:'ALVO',produtividade:65.79,municipio:'CAMPO VERDE',tipo:'COMERCIAL',cliente:'BOM FUTURO'},
+];
+var records=DEFAULT_DATA.slice();
+var usingDefault=true;
+var lastUpdated=null;
+var activeTab='geral';
+var filters={tipo:'Todos',municipio:'Todos',cliente:'Todos'};
+var selectedHibrido=null;
+
+try{var raw=localStorage.getItem(STORAGE_KEY);if(raw){var p=JSON.parse(raw);if(p.records&&p.records.length){records=p.records;usingDefault=false;lastUpdated=p.updatedAt||null;}}}catch(e){}
+
+function fmt(n){return Number.isInteger(n)?String(n):n.toFixed(2);}
+function uniq(arr){var s={};arr.forEach(function(v){if(v!==''&&v!=null)s[v]=1;});return Object.keys(s).sort();}
+function norm(s){return String(s==null?'':s).trim().toUpperCase();}
+
+function persist(recs){
+  var ua=new Date().toISOString();
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify({records:recs,updatedAt:ua}));}catch(e){}
+  records=recs;usingDefault=false;lastUpdated=ua;
+}
+
+function parseWorkbook(buf){
+  var wb=XLSX.read(buf,{type:'array'});
+  var sheet=wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+  var hi=-1,cm={};
+  for(var i=0;i<rows.length;i++){
+    var row=rows[i].map(norm);
+    if(row.indexOf('HIBRIDO')>=0||row.indexOf('HÍBRIDO')>=0){
+      hi=i;
+      row.forEach(function(c,idx){
+        if(c==='HIBRIDO'||c==='HÍBRIDO')cm.hibrido=idx;
+        else if(c.indexOf('PRODUTIVIDADE')>=0)cm.produtividade=idx;
+        else if(c.indexOf('MUNIC')>=0)cm.municipio=idx;
+        else if(c.indexOf('TIPO')>=0)cm.tipo=idx;
+        else if(c==='CLIENTE')cm.cliente=idx;
+      });break;
+    }
+  }
+  if(hi===-1||cm.hibrido===undefined||cm.produtividade===undefined)
+    throw new Error('Não encontrei as colunas HIBRIDO e PRODUTIVIDADE na planilha.');
+  var result=[];
+  for(var i=hi+1;i<rows.length;i++){
+    var row=rows[i],hib=row[cm.hibrido],prod=row[cm.produtividade];
+    if(!hib||prod===''||prod===undefined||isNaN(Number(prod)))continue;
+    result.push({
+      hibrido:String(hib).trim(),produtividade:Number(prod),
+      municipio:cm.municipio!==undefined?String(row[cm.municipio]||'').trim():'',
+      tipo:cm.tipo!==undefined?String(row[cm.tipo]||'').trim():'',
+      cliente:cm.cliente!==undefined?String(row[cm.cliente]||'').trim():'',
+    });
+  }
+  if(!result.length)throw new Error('Nenhum registro válido encontrado.');
+  return result;
+}
+
+function getFiltered(){
+  return records.filter(function(r){
+    return(filters.tipo==='Todos'||r.tipo===filters.tipo)&&
+      (filters.municipio==='Todos'||r.municipio===filters.municipio)&&
+      (filters.cliente==='Todos'||r.cliente===filters.cliente);
+  });
+}
+
+function getByHybrid(data){
+  var map={};
+  data.forEach(function(r){
+    if(!map[r.hibrido])map[r.hibrido]={hibrido:r.hibrido,vals:[]};
+    map[r.hibrido].vals.push(r.produtividade);
+  });
+  return Object.values(map).map(function(h){
+    return{hibrido:h.hibrido,qtd:h.vals.length,
+      media:h.vals.reduce(function(a,b){return a+b;},0)/h.vals.length,
+      min:Math.min.apply(null,h.vals),max:Math.max.apply(null,h.vals)};
+  }).sort(function(a,b){return b.media-a.media;});
+}
+
+// SVG bar chart
+function svgBar(data,xKey,yKey,yLabel,colors,onClickKey){
+  if(!data.length)return '<div style="height:240px;display:flex;align-items:center;justify-content:center;color:#A39C82">Sem dados</div>';
+  var ml=44,mr=10,mt=10,mb=48,W=500,H=240,iW=W-ml-mr,iH=H-mt-mb;
+  var maxV=Math.max.apply(null,data.map(function(d){return d[yKey];}))*1.1||1;
+  var bw=Math.max(18,Math.min(56,iW/data.length*0.6));
+  var slot=iW/data.length;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="overflow:visible;display:block">';
+  // grid
+  for(var t=0;t<=4;t++){
+    var v=maxV*(1-t/4),y=mt+iH*(t/4);
+    svg+='<line x1="'+ml+'" x2="'+(ml+iW)+'" y1="'+y+'" y2="'+y+'" stroke="#3B3725" stroke-dasharray="3,3"/>';
+    svg+='<text x="'+(ml-5)+'" y="'+(y+4)+'" text-anchor="end" fill="#A39C82" font-size="11" font-family="Inter,sans-serif">'+fmt(v)+'</text>';
+  }
+  svg+='<line x1="'+ml+'" x2="'+(ml+iW)+'" y1="'+(mt+iH)+'" y2="'+(mt+iH)+'" stroke="#3B3725"/>';
+  // bars
+  data.forEach(function(d,i){
+    var x=ml+slot*i+(slot-bw)/2;
+    var bh=Math.max(2,(d[yKey]/maxV)*iH);
+    var y=mt+iH-bh;
+    var fill=colors&&colors[i]?colors[i]:C.green;
+    var lbl=String(d[xKey]);if(lbl.length>10)lbl=lbl.slice(0,9)+'…';
+    var clickAttr=onClickKey?(' data-click="'+i+'"'):'';
+    svg+='<rect class="bar-rect" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="3" fill="'+fill+'"'+
+      ' data-label="'+d[xKey]+'" data-val="'+fmt(d[yKey])+'" data-ylbl="'+(yLabel||yKey)+'"'+clickAttr+'/>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(mt+iH+16)+'" text-anchor="middle" fill="#A39C82" font-size="11" font-family="Inter,sans-serif">'+lbl+'</text>';
+  });
+  svg+='</svg>';
+  return svg;
+}
+
+// Donut
+function svgDonut(data,valueKey,nameKey,colorMap){
+  if(!data.length)return '';
+  var total=data.reduce(function(a,d){return a+d[valueKey];},0);
+  var cx=100,cy=90,r=58,ri=36,start=-Math.PI/2,svg='<svg viewBox="0 0 200 180" width="100%" style="max-height:180px">';
+  data.forEach(function(d,i){
+    var angle=(d[valueKey]/total)*2*Math.PI,ea=start+angle;
+    var x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start);
+    var x2=cx+r*Math.cos(ea),y2=cy+r*Math.sin(ea);
+    var ix1=cx+ri*Math.cos(start),iy1=cy+ri*Math.sin(start);
+    var ix2=cx+ri*Math.cos(ea),iy2=cy+ri*Math.sin(ea);
+    var lg=angle>Math.PI?1:0;
+    var fill=colorMap&&colorMap[d[nameKey]]?colorMap[d[nameKey]]:C.rust;
+    svg+='<path d="M'+x1+','+y1+' A'+r+','+r+' 0 '+lg+',1 '+x2+','+y2+' L'+ix2+','+iy2+' A'+ri+','+ri+' 0 '+lg+',0 '+ix1+','+iy1+' Z" fill="'+fill+'" stroke="#15140F" stroke-width="2"/>';
+    start=ea;
+  });
+  return svg+'</svg>';
+}
+
+function kpiHTML(iconSVG,label,value,sub){
+  return '<div class="kpi"><div class="kpi-header"><span class="kpi-label">'+label+'</span>'+iconSVG+'</div>'+
+    '<div class="kpi-value">'+value+'</div>'+(sub?'<div class="kpi-sub">'+sub+'</div>':'')+'</div>';
+}
+
+var ICONS={
+  layers:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
+  trending:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+  sprout:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4C11.4 7.9 13.6 7 15.5 7c0 3.6-2.2 6.5-5 8.5"/></svg>',
+  mappin:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>',
+  users:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+};
+
+function selHTML(id,label,value,options){
+  return '<div class="filter-group"><span class="filter-label">'+label+'</span><div class="select-wrap">'+
+    '<select class="filter-select" id="'+id+'">'+
+    options.map(function(o){return'<option value="'+o+'"'+(o===value?' selected':'')+'>'+o+'</option>';}).join('')+
+    '</select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C82" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div></div>';
+}
+
+function bindBars(data,onClickFn){
+  document.querySelectorAll('.bar-rect').forEach(function(rect,i){
+    rect.addEventListener('mouseenter',function(e){
+      var tip=document.getElementById('tooltip');
+      tip.innerHTML='<strong>'+rect.dataset.label+'</strong><br/>'+rect.dataset.ylbl+': '+rect.dataset.val;
+      tip.style.display='block';
+    });
+    rect.addEventListener('mousemove',function(e){
+      var tip=document.getElementById('tooltip');
+      tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-30)+'px';
+    });
+    rect.addEventListener('mouseleave',function(){document.getElementById('tooltip').style.display='none';});
+    if(onClickFn&&rect.dataset.click!==undefined){
+      rect.style.cursor='pointer';
+      rect.addEventListener('click',function(){onClickFn(data[parseInt(rect.dataset.click)]);});
+    }
+  });
+}
+
+function updateHeader(){
+  var ah=uniq(records.map(function(r){return r.hibrido;}));
+  var am=uniq(records.map(function(r){return r.municipio;}));
+  document.getElementById('subtitle').textContent=records.length+' registros · '+ah.length+' híbridos · '+am.length+' municípios'+(usingDefault?' · dados de exemplo':'');
+  document.getElementById('btnReset').style.display=usingDefault?'none':'flex';
+  var lu=document.getElementById('lastUpdated');
+  if(lastUpdated){lu.style.display='block';lu.textContent='atualizado '+new Date(lastUpdated).toLocaleString('pt-BR');}
+  else lu.style.display='none';
+}
+
+function showError(msg){
+  var bar=document.getElementById('errorBar');
+  if(msg){bar.style.display='flex';document.getElementById('errorMsg').textContent=msg;}
+  else bar.style.display='none';
+}
+
+function renderFilters(){
+  var tipos=['Todos'].concat(uniq(records.map(function(r){return r.tipo;})));
+  var munics=['Todos'].concat(uniq(records.map(function(r){return r.municipio;})));
+  var clis=['Todos'].concat(uniq(records.map(function(r){return r.cliente;})));
+  document.getElementById('filters').innerHTML=
+    selHTML('sel-tipo','Tipo de Área',filters.tipo,tipos)+
+    selHTML('sel-municipio','Município',filters.municipio,munics)+
+    selHTML('sel-cliente','Cliente',filters.cliente,clis);
+  ['tipo','municipio','cliente'].forEach(function(k){
+    document.getElementById('sel-'+k).addEventListener('change',function(e){filters[k]=e.target.value;renderTab();});
+  });
+}
+
+function renderGeral(){
+  var data=getFiltered();
+  var byH=getByHybrid(data);
+  if(!data.length){document.getElementById('tabContent').innerHTML='<div class="empty">Nenhum registro encontrado para esses filtros.</div>';return;}
+
+  var byTipo={};
+  data.forEach(function(r){var k=r.tipo||'SEM TIPO';if(!byTipo[k])byTipo[k]={tipo:k,vals:[]};byTipo[k].vals.push(r.produtividade);});
+  var byTipoArr=Object.values(byTipo).map(function(t){return{tipo:t.tipo,qtd:t.vals.length,media:t.vals.reduce(function(a,b){return a+b;},0)/t.vals.length};});
+
+  var vals=data.map(function(r){return r.produtividade;});
+  var top=data.reduce(function(a,b){return b.produtividade>a.produtividade?b:a;});
+  var media=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  var nM=uniq(data.map(function(r){return r.municipio;})).length;
+  var nH=uniq(data.map(function(r){return r.hibrido;})).length;
+  var sorted=data.slice().sort(function(a,b){return b.produtividade-a.produtividade;});
+  var barColors=byH.map(function(_,i){return i===0?C.gold:C.green;});
+
+  document.getElementById('tabContent').innerHTML=
+    '<div class="kpis">'+
+      kpiHTML(ICONS.layers,'Áreas Plantadas',data.length,nH+' híbrido(s)')+
+      kpiHTML(ICONS.trending,'Produtividade Média',fmt(media),'geral, filtros aplicados')+
+      kpiHTML(ICONS.sprout,'Maior Produtividade',fmt(top.produtividade),top.hibrido+' · '+top.municipio)+
+      kpiHTML(ICONS.mappin,'Municípios',nM,'na seleção atual')+
+    '</div>'+
+    '<div class="charts-grid">'+
+      '<div class="chart-card"><div class="chart-title">Produtividade média por Híbrido</div>'+svgBar(byH,'hibrido','media','Produtividade média',barColors,true)+'</div>'+
+      '<div class="chart-card"><div class="chart-title">Por Tipo de Área</div>'+svgDonut(byTipoArr,'qtd','tipo',TIPO_COLOR)+
+        '<div class="pie-legend">'+byTipoArr.map(function(t){
+          return'<div class="pie-legend-row"><span style="display:flex;align-items:center;color:#F2EEDF"><span class="pie-dot" style="background:'+(TIPO_COLOR[t.tipo]||C.rust)+'"></span>'+t.tipo+'</span>'+
+            '<span style="color:#A39C82">'+t.qtd+' área(s) · média '+fmt(t.media)+'</span></div>';
+        }).join('')+'</div></div>'+
+    '</div>'+
+    '<div class="table-card"><div class="table-card-title">Resumo por Híbrido</div><div class="table-card-sub">Clique em uma linha para ver os detalhes</div>'+
+      '<table><thead><tr><th>Híbrido</th><th>Qtd. Áreas</th><th>Média</th><th>Mínimo</th><th>Máximo</th></tr></thead><tbody>'+
+      byH.map(function(h,i){return'<tr class="clickable" data-hib="'+h.hibrido+'"><td style="font-weight:600">'+h.hibrido+'</td><td>'+h.qtd+'</td>'+
+        '<td style="color:'+(i===0?C.gold:C.text)+'">'+fmt(h.media)+'</td><td style="color:#A39C82">'+fmt(h.min)+'</td><td style="color:#A39C82">'+fmt(h.max)+'</td></tr>';}).join('')+
+      '</tbody></table></div>'+
+    '<div class="table-card"><div class="table-card-title">Registros</div>'+
+      '<table><thead><tr><th>Híbrido</th><th>Produtividade</th><th>Município</th><th>Tipo de Área</th><th>Cliente</th></tr></thead><tbody>'+
+      sorted.map(function(r){return'<tr><td>'+r.hibrido+'</td><td style="font-weight:600">'+fmt(r.produtividade)+'</td>'+
+        '<td style="color:#A39C82;white-space:nowrap">'+r.municipio+'</td>'+
+        '<td><span class="badge" style="background:'+(TIPO_COLOR[r.tipo]||C.rust)+';color:#15140F">'+r.tipo+'</span></td>'+
+        '<td style="color:#A39C82;white-space:nowrap">'+r.cliente+'</td></tr>';}).join('')+
+      '</tbody></table></div>';
+
+  bindBars(byH,function(d){selectedHibrido=d.hibrido;switchTab('hibridos');});
+  document.querySelectorAll('tr.clickable[data-hib]').forEach(function(row){
+    row.addEventListener('click',function(){selectedHibrido=row.dataset.hib;switchTab('hibridos');});
+  });
+}
+
+function renderHibridos(){
+  var data=getFiltered();
+  var byH=getByHybrid(data);
+  var allH=uniq(records.map(function(r){return r.hibrido;}));
+  if(!selectedHibrido||allH.indexOf(selectedHibrido)<0)selectedHibrido=allH[0]||null;
+
+  var hibRecs=data.filter(function(r){return r.hibrido===selectedHibrido;});
+  var rankIdx=byH.findIndex(function(h){return h.hibrido===selectedHibrido;});
+
+  var byMunicMap={},byCliMap={};
+  hibRecs.forEach(function(r){
+    var k=r.municipio||'SEM MUNICÍPIO';if(!byMunicMap[k])byMunicMap[k]={municipio:k,vals:[]};byMunicMap[k].vals.push(r.produtividade);
+    var c=r.cliente||'SEM CLIENTE';if(!byCliMap[c])byCliMap[c]={cliente:c,vals:[]};byCliMap[c].vals.push(r.produtividade);
+  });
+  var byMunic=Object.values(byMunicMap).map(function(m){return{municipio:m.municipio,qtd:m.vals.length,media:m.vals.reduce(function(a,b){return a+b;},0)/m.vals.length};}).sort(function(a,b){return b.media-a.media;});
+  var byCli=Object.values(byCliMap).map(function(c){return{cliente:c.cliente,qtd:c.vals.length,media:c.vals.reduce(function(a,b){return a+b;},0)/c.vals.length};}).sort(function(a,b){return b.media-a.media;});
+
+  var selOpts=allH.map(function(h){return'<option value="'+h+'"'+(h===selectedHibrido?' selected':'')+'>'+h+'</option>';}).join('');
+  var rankHTML=rankIdx>=0?'<div class="rank-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D7A92E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>Ranking #'+(rankIdx+1)+' de '+byH.length+' (por produtividade média)</div>':'';
+
+  var statsHTML='<div class="empty">Nenhum registro de "'+selectedHibrido+'" encontrado para os filtros selecionados.</div>';
+  if(hibRecs.length){
+    var vals=hibRecs.map(function(r){return r.produtividade;});
+    var media=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+    var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);
+    var nM=uniq(hibRecs.map(function(r){return r.municipio;})).length;
+    var nC=uniq(hibRecs.map(function(r){return r.cliente;})).length;
+    var sorted=hibRecs.slice().sort(function(a,b){return b.produtividade-a.produtividade;});
+    var mColors=byMunic.map(function(_,i){return i===0?C.gold:C.green;});
+
+    statsHTML=
+      '<div class="kpis">'+
+        kpiHTML(ICONS.layers,'Áreas Plantadas',hibRecs.length,selectedHibrido)+
+        kpiHTML(ICONS.trending,'Produtividade Média',fmt(media),'min '+fmt(min)+' · max '+fmt(max))+
+        kpiHTML(ICONS.mappin,'Municípios',nM,'presença geográfica')+
+        kpiHTML(ICONS.users,'Clientes',nC,'que plantaram este híbrido')+
+      '</div>'+
+      '<div class="charts-grid">'+
+        '<div class="chart-card"><div class="chart-title">'+selectedHibrido+' · Produtividade por Município</div>'+svgBar(byMunic,'municipio','media','Produtividade média',mColors,false)+'</div>'+
+        '<div class="chart-card"><div class="chart-title">Por Cliente</div><div class="client-list">'+
+          byCli.map(function(c,i){return'<div class="client-row" style="background:'+(i===0?C.surface2:'transparent')+'"><span style="font-weight:'+(i===0?'600':'400')+'">'+c.cliente+'</span><span style="color:#A39C82;white-space:nowrap;margin-left:8px">'+c.qtd+' área(s) · '+fmt(c.media)+'</span></div>';}).join('')+
+        '</div></div>'+
+      '</div>'+
+      '<div class="table-card"><div class="table-card-title">Registros de '+selectedHibrido+'</div>'+
+        '<table><thead><tr><th>Produtividade</th><th>Município</th><th>Tipo de Área</th><th>Cliente</th></tr></thead><tbody>'+
+        sorted.map(function(r,i){return'<tr><td style="font-weight:600;color:'+(i===0?C.gold:C.text)+'">'+fmt(r.produtividade)+'</td>'+
+          '<td style="color:#A39C82;white-space:nowrap">'+r.municipio+'</td>'+
+          '<td><span class="badge" style="background:'+(TIPO_COLOR[r.tipo]||C.rust)+';color:#15140F">'+r.tipo+'</span></td>'+
+          '<td style="color:#A39C82;white-space:nowrap">'+r.cliente+'</td></tr>';}).join('')+
+        '</tbody></table></div>';
+  }
+
+  document.getElementById('tabContent').innerHTML=
+    '<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:0">'+
+      '<div class="filter-group" style="min-width:240px"><span class="filter-label">Selecionar Híbrido</span>'+
+        '<div class="select-wrap"><select class="filter-select" id="sel-hibrido">'+selOpts+'</select>'+
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A39C82" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div></div>'+
+      rankHTML+'</div>'+statsHTML;
+
+  document.getElementById('sel-hibrido').addEventListener('change',function(e){selectedHibrido=e.target.value;renderHibridos();});
+  bindBars(byMunic,null);
+}
+
+function renderTab(){
+  if(activeTab==='geral')renderGeral();else renderHibridos();
+}
+
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach(function(t){
+    var on=t.dataset.tab===tab;
+    t.classList.toggle('active',on);
+  });
+  renderTab();
+}
+
+// Events
+document.getElementById('btnImport').addEventListener('click',function(){document.getElementById('fileInput').click();});
+document.getElementById('fileInput').addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0];e.target.value='';
+  if(!file)return;
+  showError('');
+  var btn=document.getElementById('btnImport');btn.textContent='Importando…';
+  var reader=new FileReader();
+  reader.onload=function(evt){
+    try{var recs=parseWorkbook(evt.target.result);persist(recs);filters={tipo:'Todos',municipio:'Todos',cliente:'Todos'};selectedHibrido=null;renderAll();}
+    catch(err){showError(err.message+' Confira se as colunas HIBRIDO, PRODUTIVIDADE, MUNICIPIO, TIPO e CLIENTE estão na planilha.');}
+    finally{btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Importar planilha';}
+  };
+  reader.onerror=function(){showError('Não consegui abrir o arquivo.');btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Importar planilha';};
+  reader.readAsArrayBuffer(file);
+});
+document.getElementById('btnReset').addEventListener('click',function(){
+  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+  records=DEFAULT_DATA.slice();usingDefault=true;lastUpdated=null;
+  filters={tipo:'Todos',municipio:'Todos',cliente:'Todos'};selectedHibrido=null;
+  showError('');renderAll();
+});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){switchTab(t.dataset.tab);});
+});
+
+function renderAll(){updateHeader();renderFilters();renderTab();}
+renderAll();
+</script>
+</body>
+</html>
